@@ -6,7 +6,7 @@ import type { ApiResponse, LoginResponse, Lead, Property, Reminder, AIQualificat
 import { storageManager } from './storage';
 
 /** URL base da API — configurável via variável de ambiente no build */
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_BASE_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001';
 
 /**
  * Cliente HTTP tipado para a API SaaS do ImoWeb.

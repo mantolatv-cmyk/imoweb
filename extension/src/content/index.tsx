@@ -8,7 +8,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { SidebarContainer } from './components/SidebarContainer';
 import { domObserver } from './domObserver';
-import { queryDom } from './domSelectors';
+
 import { injectChatBadges, removeAllBadges } from './chatBadgeInjector';
 import { storageManager } from '../shared/storage';
 import type { Lead } from '../shared/types';
@@ -29,12 +29,12 @@ async function initialize(): Promise<void> {
     console.log('[ImoWeb] ⚠️ Usuário não autenticado. Sidebar será exibida em modo limitado.');
   }
 
-  // Aguardar o DOM do WhatsApp estar pronto
-  domObserver.onReady(() => {
-    console.log('[ImoWeb] ✅ DOM pronto. Injetando componentes...');
+  // 1. Injetar a sidebar React imediatamente
+  injectSidebar();
 
-    // 1. Injetar a sidebar React
-    injectSidebar();
+  // Aguardar o DOM do WhatsApp estar pronto para injetar dependentes do layout
+  domObserver.onReady(() => {
+    console.log('[ImoWeb] ✅ DOM pronto. Injetando badges...');
 
     // 2. Injetar badges nos chats (se autenticado)
     if (isAuthenticated) {

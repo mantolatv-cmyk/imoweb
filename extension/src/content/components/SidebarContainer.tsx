@@ -67,13 +67,30 @@ export const SidebarContainer: React.FC = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="imw-sidebar-collapsed">
+      <div
+        className="imw-sidebar--collapsed"
+        style={{
+          position: 'fixed',
+          right: 0,
+          top: 0,
+          height: '100vh',
+          width: '48px',
+          backgroundColor: '#ffffff',
+          borderLeft: '1px solid #e2e8f0',
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          paddingTop: '16px',
+        }}
+      >
         <button
           onClick={handleToggleExpand}
           className="imw-toggle-btn"
           title="ImoWeb — Faça login para começar"
+          style={{ cursor: 'pointer', background: 'none', border: 'none' }}
         >
-          <span className="text-lg">🏠</span>
+          <span style={{ fontSize: '24px' }}>🏠</span>
         </button>
       </div>
     );

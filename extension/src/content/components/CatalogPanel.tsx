@@ -222,7 +222,7 @@ function pasteIntoWhatsAppInput(text: string): void {
   }
 
   // Focar no input
-  inputElement.focus();
+  (inputElement as HTMLElement).focus();
 
   // Simular colagem via execCommand (preserva a formatação do WhatsApp)
   const clipboardData = new DataTransfer();
