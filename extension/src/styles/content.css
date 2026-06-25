@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =============================================================================
+   ImoWeb — Content Script Styles
+   Estilos injetados no WhatsApp Web. Usam prefixo `imw-` para evitar conflitos.
+   ============================================================================= */
+
+/* Import Google Fonts — Inter para tipografia moderna */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ─── Sidebar Container ─────────────────────────────────────────────────── */
+
+#imoweb-sidebar-root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Badge do funil na lista de chats ────────────────────────────────────── */
+
+.imw-chat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1.6;
+  animation: imw-fadeIn 0.2s ease-out;
+  pointer-events: none;
+}
+
+/* ─── Kanban ──────────────────────────────────────────────────────────────── */
+
+.imw-kanban-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: grab;
+}
+
+.imw-kanban-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.imw-kanban-card:active {
+  cursor: grabbing;
+}
+
+.imw-kanban-card.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg);
+}
+
+/* ─── Scrollbar customizada ──────────────────────────────────────────────── */
+
+.imw-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.imw-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.imw-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.imw-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ─── Animações ──────────────────────────────────────────────────────────── */
+
+@keyframes imw-fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes imw-slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes imw-slideOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}

@@ -1,0 +1,149 @@
+// =============================================================================
+// ImoWeb — Prisma Schema
+// Modelagem completa do banco de dados PostgreSQL.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────
+
+/// Role do usuário no sistema
+enum UserRole {
+  CORRETOR
+  ADMIN_IMOBILIARIA
+}
+
+/// Status da assinatura Stripe
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELLED
+  INACTIVE
+}
+
+/// Etapas do funil de vendas imobiliário (Kanban)
+enum KanbanStage {
+  LEAD_RECEBIDO
+  PRIMEIRO_CONTATO
+  VISITA_AGENDADA
+  PROPOSTA_ENVIADA
+  ANALISE_CREDITO
+  CONTRATO_FECHAMENTO
+  POS_VENDA
+}
+
+/// Tipo de operação do imóvel
+enum PropertyType {
+  VENDA
+  LOCACAO
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────
+
+/// Usuário do sistema (Corretor ou Admin de Imobiliária)
+model User {
+  id                 String             @id @default(cuid())
+  email              String             @unique
+  passwordHash       String
+  name               String
+  role               UserRole           @default(CORRETOR)
+  stripeCustomerId   String?
+  subscriptionStatus SubscriptionStatus @default(INACTIVE)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  // Relacionamentos
+  leads      Lead[]
+  properties Property[]
+  reminders  Reminder[]
+
+  @@map("users")
+}
+
+/// Lead (potencial cliente) rastreado pelo CRM
+model Lead {
+  id                 String      @id @default(cuid())
+  whatsappId         String      /// ID único do contato no WhatsApp
+  name               String
+  phone              String
+  currentStage       KanbanStage @default(LEAD_RECEBIDO)
+  notes              String      @default("")
+
+  // Campos preenchidos pela qualificação IA
+  budget             String?     /// Orçamento do cliente (ex: "R$ 300.000 - R$ 500.000")
+  region             String?     /// Região de interesse (ex: "Zona Sul de São Paulo")
+  propertyType       String?     /// Tipo de imóvel desejado (ex: "Apartamento 2 quartos")
+  purchaseReadiness  String?     /// Prontidão de compra: ALTO, MEDIO, BAIXO, INDEFINIDO
+
+  // Relacionamentos
+  userId             String
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propertyInterestId String?
+  propertyInterest   Property?   @relation(fields: [propertyInterestId], references: [id], onDelete: SetNull)
+  reminders          Reminder[]
+
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  // Índices para busca eficiente
+  @@unique([whatsappId, userId])
+  @@index([userId])
+  @@index([currentStage])
+  @@map("leads")
+}
+
+/// Imóvel cadastrado pelo corretor
+model Property {
+  id         String       @id @default(cuid())
+  title      String
+  code       String       /// Código interno do imóvel
+  price      Float
+  type       PropertyType @default(VENDA)
+  address    String
+  bedrooms   Int          @default(0)
+  bathrooms  Int          @default(0)
+  area       Float?       /// Área em m²
+  imageUrls  String[]     /// URLs das fotos do imóvel
+  pdfUrl     String?      /// URL da ficha em PDF
+
+  // Relacionamentos
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leads      Lead[]       /// Leads interessados neste imóvel
+
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([type])
+  @@map("properties")
+}
+
+/// Lembrete de follow-up ou visita agendada
+model Reminder {
+  id          String   @id @default(cuid())
+  title       String
+  scheduledTo DateTime /// Data/hora do lembrete
+  triggered   Boolean  @default(false)
+
+  // Relacionamentos
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([scheduledTo])
+  @@index([triggered])
+  @@map("reminders")
+}
